@@ -16,6 +16,7 @@
   let spinTimeoutId = null;
   let gameTimerId = null;
   let toastTimerId = null;
+  let finishedAt = 0;
 
   // Cached DOM references
   const dom = {};
@@ -85,6 +86,8 @@
 
     // Exit modal & toast
     dom.exitModal = $('exit-modal');
+    dom.modalTitle = $('modal-title');
+    dom.modalDesc = $('modal-desc');
     dom.btnModalCancel = $('btn-modal-cancel');
     dom.btnModalConfirm = $('btn-modal-confirm');
     dom.toast = $('toast');
@@ -308,6 +311,7 @@
         ? `1 aufregende Runde in ${WichtelGame.duration} Min`
         : `${rounds} aufregende Runden in ${WichtelGame.duration} Min`;
 
+    finishedAt = Date.now();
     setPhase(PHASES.FINISHED);
 
     // Double sparkle burst on finale
@@ -405,7 +409,20 @@
   // Exit Confirmation Modal
   // ==========================================================================
 
-  function showExitModal() {
+  function showExitModal(mode = 'playing') {
+    if (mode === 'finished') {
+      dom.modalTitle.textContent = 'Wirklich verlassen?';
+      dom.modalDesc.textContent =
+        'Möchtest du den Endbildschirm wirklich verlassen und zurück ins Hauptmenü?';
+      dom.btnModalCancel.textContent = 'Hier bleiben';
+      dom.btnModalConfirm.textContent = 'Zum Hauptmenü';
+    } else {
+      dom.modalTitle.textContent = 'Spiel beenden?';
+      dom.modalDesc.textContent =
+        'Möchtest du die laufende Wichtel-Runde wirklich abbrechen und zurück zum Menü?';
+      dom.btnModalCancel.textContent = 'Weiterspielen';
+      dom.btnModalConfirm.textContent = 'Beenden';
+    }
     dom.exitModal.classList.remove('hidden');
   }
 
@@ -492,12 +509,14 @@
       }
     });
 
-    // Start & Reset
+    // Start & Reset (with accidental-tap shield + confirmation modal on finish screen)
     dom.btnStartGame.addEventListener('click', handleStartGame);
     dom.btnResetGame.addEventListener('click', () => {
+      // Ignore accidental taps right as the finished screen pops up over the Wichteln ball
+      if (Date.now() - finishedAt < 1200) return;
       WichtelAudio.unlock();
-      vibrate(25);
-      resetToSetup();
+      vibrate(20);
+      showExitModal('finished');
     });
 
     // Main Wichteln Bauble Button
