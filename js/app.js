@@ -549,6 +549,16 @@
     renderMusicState();
     setPhase(PHASES.SETUP);
     bindEvents();
+
+    if (window.WichtelAuth) {
+      window.WichtelAuth.init();
+    }
+
+    window.addEventListener('wichtel:data-cleared', () => {
+      renderPlayers();
+      renderDuration();
+      renderMusicState();
+    });
   }
 
   if (document.readyState === 'loading') {

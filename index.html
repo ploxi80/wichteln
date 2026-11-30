@@ -23,7 +23,55 @@
   <!-- Local Stylesheet -->
   <link rel="stylesheet" href="./styles.css" />
 </head>
-<body>
+<body class="is-locked">
+  <!-- Christmas Password Splashscreen -->
+  <div id="auth-splash" class="auth-splash" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <div id="auth-card" class="auth-card">
+      <div class="auth-crest" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="3" />
+          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          <circle cx="12" cy="16" r="1.4" fill="currentColor" />
+        </svg>
+      </div>
+      <h1 id="auth-title" class="auth-title">Wichteln</h1>
+      <p class="auth-subtitle">🎄 Bitte 4-stelligen Weihnachts-Code eingeben</p>
+
+      <div id="pin-dots" class="pin-dots" aria-label="Code-Eingabe">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+      </div>
+      <p id="auth-error" class="auth-error" role="alert" aria-live="assertive"></p>
+
+      <div id="auth-keypad" class="auth-keypad" role="group" aria-label="Ziffernblock">
+        <button type="button" class="key-btn" data-key="1">1</button>
+        <button type="button" class="key-btn" data-key="2">2</button>
+        <button type="button" class="key-btn" data-key="3">3</button>
+        <button type="button" class="key-btn" data-key="4">4</button>
+        <button type="button" class="key-btn" data-key="5">5</button>
+        <button type="button" class="key-btn" data-key="6">6</button>
+        <button type="button" class="key-btn" data-key="7">7</button>
+        <button type="button" class="key-btn" data-key="8">8</button>
+        <button type="button" class="key-btn" data-key="9">9</button>
+        <button type="button" class="key-btn key-btn-action" data-key="clear" aria-label="Eingabe leeren">C</button>
+        <button type="button" class="key-btn" data-key="0">0</button>
+        <button type="button" class="key-btn key-btn-action" data-key="back" aria-label="Letzte Ziffer löschen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z" />
+            <line x1="18" y1="9" x2="12" y2="15" />
+            <line x1="12" y1="9" x2="18" y2="15" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="privacy-footer">
+        <button type="button" class="privacy-link-btn" data-open-privacy>Datenschutzerklärung</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Layered Festive Backdrop -->
   <div class="bg-backdrop" aria-hidden="true"></div>
   <div class="bg-vignette" aria-hidden="true"></div>
@@ -232,6 +280,10 @@
           </svg>
           <span>Spiel starten</span>
         </button>
+
+        <div class="privacy-footer">
+          <button type="button" class="privacy-link-btn" data-open-privacy>Datenschutzerklärung</button>
+        </div>
       </div>
     </section>
 
@@ -306,6 +358,69 @@
     </div>
   </div>
 
+  <!-- Privacy Policy Modal (Datenschutzerklärung) -->
+  <div id="privacy-modal" class="privacy-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="privacy-title">
+    <div class="privacy-dialog">
+      <div class="privacy-header">
+        <h3 id="privacy-title" class="privacy-title">Datenschutzerklärung</h3>
+        <button type="button" class="privacy-close-icon" data-close-privacy aria-label="Schließen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 18 18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="privacy-body">
+        <h4>1. Allgemeines &amp; Datenschutz auf einen Blick</h4>
+        <p>
+          Diese Wichtel-App ist eine private, rein clientseitige Web-Anwendung. Es gibt keine Benutzerkonten, keine Analyse- oder Tracking-Dienste, keine Werbung und keine Cookies zu Marketingzwecken.
+        </p>
+
+        <h4>2. Lokale Datenspeicherung auf deinem Gerät</h4>
+        <p>
+          Alle Eingaben, die du in der App machst, verbleiben ausschließlich lokal in deinem Browser und werden nicht an einen Server übertragen:
+        </p>
+        <ul>
+          <li><strong>LocalStorage:</strong> Eingegebene Spielernamen, Spieldauer und die Musik-Einstellung werden lokal gespeichert, damit sie bei der nächsten Runde sofort verfügbar sind.</li>
+          <li><strong>SessionStorage:</strong> Nach Eingabe des Zugangscodes wird lediglich der entsperrte Sitzungsstatus temporär für die aktuelle Browser-Sitzung gespeichert und beim Schließen des Browsers wieder entfernt.</li>
+          <li><strong>Offline-Cache (Service Worker):</strong> Programmdateien (HTML, CSS, JS, Icons und Musik) werden lokal zwischengespeichert, damit die App schnell startet und auch offline funktioniert.</li>
+        </ul>
+
+        <h4>3. Hosting &amp; Server-Logfiles</h4>
+        <p>
+          Beim Aufruf der Website über einen Hosting-Anbieter (z.&nbsp;B. GitHub Pages) erfasst der jeweilige Anbieter technisch notwendige Zugriffsdaten (z.&nbsp;B. IP-Adresse, Datum/Uhrzeit und Browsertyp), um die Seite sicher auszuliefern. Auf diese Verarbeitung hat diese App keinen direkten Einfluss.
+        </p>
+
+        <h4>4. Externe Schriftarten (Google Fonts)</h4>
+        <p>
+          Für das festliche Design werden Schriftarten über Google Fonts (<em>fonts.googleapis.com</em> / <em>fonts.gstatic.com</em>) geladen. Dabei wird technisch bedingt deine IP-Adresse an Google übermittelt. Im Offline-Betrieb nutzt die App automatisch lokale Systemschriftarten.
+        </p>
+
+        <h4>5. Gerätefunktionen</h4>
+        <p>
+          Funktionen wie Vollbildmodus, Display-Wachmodus (Screen Wake Lock), Audio-Wiedergabe und Vibration werden ausschließlich lokal auf deinem Gerät ausgeführt. Es werden dabei keine Daten erhoben oder versendet.
+        </p>
+
+        <h4>6. Deine Rechte &amp; Löschen gespeicherter Daten</h4>
+        <p>
+          Du hast das Recht auf Auskunft, Berichtigung und Löschung deiner personenbezogenen Daten gemäß DSGVO. Alle lokal gespeicherten Spieldaten kannst du jederzeit in den Browser-Einstellungen oder direkt hier löschen:
+        </p>
+
+        <div class="privacy-clear-box">
+          <button id="btn-clear-local-data" type="button" class="privacy-clear-btn">
+            Gespeicherte Spieldaten jetzt löschen
+          </button>
+          <p id="privacy-clear-status" class="privacy-clear-status hidden" role="status"></p>
+        </div>
+      </div>
+
+      <div class="privacy-footer-bar">
+        <button type="button" class="privacy-done-btn" data-close-privacy>Verstanden &amp; Schließen</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Floating Toast Feedback -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -323,6 +438,7 @@
   <script defer src="./js/audio.js"></script>
   <script defer src="./js/graphics.js"></script>
   <script defer src="./js/game.js"></script>
+  <script defer src="./js/auth.js"></script>
   <script defer src="./js/app.js"></script>
 </body>
 </html>

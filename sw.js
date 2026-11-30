@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wichtel-v2';
+const CACHE_NAME = 'wichtel-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -10,6 +10,7 @@ const ASSETS = [
   './js/audio.js',
   './js/graphics.js',
   './js/game.js',
+  './js/auth.js',
   './js/app.js'
 ];
 
