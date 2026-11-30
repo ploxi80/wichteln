@@ -1,0 +1,21 @@
+{
+  "name": "Weihnachts-Wichteln",
+  "short_name": "Wichteln",
+  "description": "Das festliche Weihnachts-Wichtel-Partyspiel fürs Handy",
+  "lang": "de",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "portrait",
+  "background_color": "#2b050b",
+  "theme_color": "#2b050b",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "192x192 512x512 1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
