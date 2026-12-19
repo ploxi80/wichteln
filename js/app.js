@@ -8,6 +8,8 @@
   const PHASES = {
     SETUP: 'SETUP',
     PLAYING: 'PLAYING',
+    OWN_GIFT_CHECK: 'OWN_GIFT_CHECK',
+    BONUS_SWAP: 'BONUS_SWAP',
     FINISHED: 'FINISHED'
   };
 
@@ -17,6 +19,10 @@
   let gameTimerId = null;
   let toastTimerId = null;
   let finishedAt = 0;
+  let ownGiftCheckAt = 0;
+  let ownGiftBackTarget = 'question';
+  let bonusResultShown = false;
+  const selectedOwnGiftIds = new Set();
 
   // Cached DOM references
   const dom = {};
@@ -45,6 +51,7 @@
     dom.canvas = $('fx-canvas');
     dom.screenSetup = $('screen-setup');
     dom.screenPlay = $('screen-play');
+    dom.screenOwnGift = $('screen-own-gift');
     dom.screenFinish = $('screen-finish');
 
     // Top bar
@@ -76,13 +83,33 @@
     dom.commandCard = $('command-card');
     dom.commandBadge = $('command-badge');
     dom.commandText = $('command-text');
+    dom.commandSwapList = $('command-swap-list');
+    dom.commandHint = $('command-hint');
+    dom.playerBannerLabel = $('player-banner-label');
     dom.currentPlayerName = $('current-player-name');
+    dom.baubleWrapper = $('bauble-wrapper');
     dom.btnWichteln = $('btn-wichteln');
     dom.btnWichtelnSub = $('btn-wichteln-sub');
+    dom.bonusResultActions = $('bonus-result-actions');
+    dom.btnBonusFinish = $('btn-bonus-finish');
+    dom.btnBonusAgain = $('btn-bonus-again');
+    dom.playFooterText = $('play-footer-text');
+
+    // Own-gift check & selection screen
+    dom.ownGiftQuestion = $('own-gift-question');
+    dom.ownGiftSelect = $('own-gift-select');
+    dom.btnOwnGiftYes = $('btn-own-gift-yes');
+    dom.btnOwnGiftNo = $('btn-own-gift-no');
+    dom.ownGiftCountPill = $('own-gift-count-pill');
+    dom.ownGiftPlayerList = $('own-gift-player-list');
+    dom.ownGiftRuleHint = $('own-gift-rule-hint');
+    dom.btnStartBonusSwap = $('btn-start-bonus-swap');
+    dom.btnOwnGiftBack = $('btn-own-gift-back');
 
     // Finished screen
     dom.finaleStats = $('finale-stats');
     dom.btnResetGame = $('btn-reset-game');
+    dom.btnLateOwnGift = $('btn-late-own-gift');
 
     // Exit modal & toast
     dom.exitModal = $('exit-modal');
@@ -100,14 +127,15 @@
   function setPhase(nextPhase) {
     phase = nextPhase;
 
+    const inPlayStage = phase === PHASES.PLAYING || phase === PHASES.BONUS_SWAP;
     dom.screenSetup.classList.toggle('is-active', phase === PHASES.SETUP);
-    dom.screenPlay.classList.toggle('is-active', phase === PHASES.PLAYING);
+    dom.screenPlay.classList.toggle('is-active', inPlayStage);
+    dom.screenOwnGift.classList.toggle('is-active', phase === PHASES.OWN_GIFT_CHECK);
     dom.screenFinish.classList.toggle('is-active', phase === PHASES.FINISHED);
 
-    const inGame = phase === PHASES.PLAYING;
-    dom.btnExit.classList.toggle('hidden', !inGame);
-    dom.roundBadge.classList.toggle('hidden', !inGame);
-    dom.btnMusicTop.classList.toggle('hidden', !inGame);
+    dom.btnExit.classList.toggle('hidden', !inPlayStage);
+    dom.roundBadge.classList.toggle('hidden', !inPlayStage);
+    dom.btnMusicTop.classList.toggle('hidden', !inPlayStage);
 
     if (phase !== PHASES.PLAYING) {
       document.body.classList.remove('is-chaos');
@@ -209,11 +237,27 @@
     }
   }
 
+  function renderPlayFooter() {
+    if (!dom.playFooterText) return;
+    if (phase === PHASES.BONUS_SWAP) {
+      dom.playFooterText.textContent = WichtelGame.musicEnabled
+        ? 'Nach-Tausch-Runde • Musik läuft 🎵'
+        : 'Nach-Tausch-Runde 🎁';
+    } else {
+      dom.playFooterText.textContent = 'Der geheime Timer läuft… 🤫';
+    }
+  }
+
   function setCommandDisplay(text, type, spinning = false) {
     const meta = WichtelGame.getCategoryMeta(type);
     dom.commandCard.className = 'command-card' + (meta.css ? ` ${meta.css}` : '');
     dom.commandBadge.textContent = spinning ? '🎄 Es wird gelost…' : meta.label;
+    dom.commandText.classList.remove('hidden');
     dom.commandText.textContent = text;
+    dom.commandSwapList.classList.add('hidden');
+    dom.commandSwapList.innerHTML = '';
+    dom.commandHint.classList.add('hidden');
+    dom.commandHint.textContent = '';
 
     dom.commandText.classList.toggle('is-spinning', spinning);
     if (!spinning) {
@@ -222,9 +266,140 @@
       dom.commandText.classList.add('is-revealed');
     }
 
-    const isChaos = !spinning && type === 'CHAOS';
+    const isChaos = !spinning && type === 'CHAOS' && phase === PHASES.PLAYING;
     document.body.classList.toggle('is-chaos', isChaos);
-    dom.btnWichtelnSub.textContent = isChaos ? 'Alarm stoppen & weiter' : 'Tippen zum Losen';
+    if (phase === PHASES.BONUS_SWAP) {
+      dom.btnWichtelnSub.textContent = 'Tippen zum Tauschen';
+    } else {
+      dom.btnWichtelnSub.textContent = isChaos ? 'Alarm stoppen & weiter' : 'Tippen zum Losen';
+    }
+  }
+
+  function renderBonusSwapResult(result) {
+    const meta = WichtelGame.getCategoryMeta('BONUS_SWAP');
+    dom.commandCard.className = 'command-card ' + meta.css;
+    dom.commandBadge.textContent = '🤝 Tausch-Ergebnis';
+    document.body.classList.remove('is-chaos');
+
+    if (result.mode === 'group') {
+      dom.commandText.classList.add('hidden');
+      dom.commandText.classList.remove('is-spinning');
+      dom.commandSwapList.innerHTML = '';
+
+      result.swaps.forEach((swap) => {
+        const row = document.createElement('div');
+        row.className = 'swap-row' + (swap.kind === 'cycle' ? ' is-cycle' : '');
+
+        if (swap.kind === 'pair') {
+          const p1 = document.createElement('span');
+          p1.textContent = swap.players[0].name;
+          const arrow = document.createElement('span');
+          arrow.className = 'swap-arrow';
+          arrow.textContent = '↔';
+          const p2 = document.createElement('span');
+          p2.textContent = swap.players[1].name;
+          row.append(p1, arrow, p2);
+        } else {
+          const sequence = [swap.players[0], swap.players[1], swap.players[2], swap.players[0]];
+          sequence.forEach((player, idx) => {
+            if (idx > 0) {
+              const arrow = document.createElement('span');
+              arrow.className = 'swap-arrow';
+              arrow.textContent = '➔';
+              row.appendChild(arrow);
+            }
+            const nameEl = document.createElement('span');
+            nameEl.textContent = player.name;
+            row.appendChild(nameEl);
+          });
+        }
+
+        dom.commandSwapList.appendChild(row);
+      });
+
+      dom.commandSwapList.classList.remove('hidden');
+      if (result.hint) {
+        dom.commandHint.textContent = result.hint;
+        dom.commandHint.classList.remove('hidden');
+      } else {
+        dom.commandHint.classList.add('hidden');
+      }
+    } else {
+      setCommandDisplay(result.text, 'BONUS_SWAP', false);
+      dom.commandBadge.textContent = '🤝 Tausch-Ergebnis';
+    }
+  }
+
+  function renderOwnGiftPlayers() {
+    const players = WichtelGame.players;
+    dom.ownGiftPlayerList.innerHTML = '';
+
+    players.forEach((player) => {
+      const selected = selectedOwnGiftIds.has(player.id);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'selectable-player-btn' + (selected ? ' is-selected' : '');
+      btn.setAttribute('aria-pressed', String(selected));
+
+      const check = document.createElement('span');
+      check.className = 'selectable-player-check';
+      check.setAttribute('aria-hidden', 'true');
+      check.innerHTML =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+
+      const nameSpan = document.createElement('span');
+      nameSpan.textContent = player.name;
+
+      btn.append(check, nameSpan);
+      btn.addEventListener('click', () => {
+        WichtelAudio.unlock();
+        if (selectedOwnGiftIds.has(player.id)) {
+          selectedOwnGiftIds.delete(player.id);
+        } else {
+          selectedOwnGiftIds.add(player.id);
+        }
+        WichtelAudio.playPop();
+        vibrate(15);
+        renderOwnGiftPlayers();
+      });
+
+      dom.ownGiftPlayerList.appendChild(btn);
+    });
+
+    const count = selectedOwnGiftIds.size;
+    dom.ownGiftCountPill.textContent = `${count} ausgewählt`;
+    dom.btnStartBonusSwap.disabled = count === 0;
+
+    if (count === 0) {
+      dom.ownGiftRuleHint.textContent = 'Bitte mindestens 1 Person auswählen.';
+    } else if (count === 1) {
+      dom.ownGiftRuleHint.textContent =
+        '1 Person: tauscht zufällig mit jemandem aus der gesamten Runde.';
+    } else if (count === 2) {
+      dom.ownGiftRuleHint.textContent = '2 Personen: tauschen direkt miteinander.';
+    } else if (count % 2 === 0) {
+      dom.ownGiftRuleHint.textContent =
+        `${count} Personen: tauschen zufällig in ${count / 2} Paaren untereinander.`;
+    } else if (count === 3) {
+      dom.ownGiftRuleHint.textContent =
+        '3 Personen: tauschen untereinander in einer 3er-Kette (A ➔ B ➔ C ➔ A).';
+    } else {
+      const pairs = (count - 3) / 2;
+      const pairWord = pairs === 1 ? '1 Paar' : `${pairs} Paare`;
+      dom.ownGiftRuleHint.textContent =
+        `${count} Personen: tauschen untereinander (${pairWord} + eine 3er-Kette).`;
+    }
+  }
+
+  function openOwnGiftCheck(step = 'question', backTarget = 'question') {
+    ownGiftBackTarget = backTarget;
+    selectedOwnGiftIds.clear();
+    dom.ownGiftQuestion.classList.toggle('hidden', step !== 'question');
+    dom.ownGiftSelect.classList.toggle('hidden', step !== 'select');
+    if (step === 'select') {
+      renderOwnGiftPlayers();
+    }
+    setPhase(PHASES.OWN_GIFT_CHECK);
   }
 
   // ==========================================================================
@@ -262,12 +437,18 @@
 
     clearTimeout(spinTimeoutId);
     isSpinning = false;
+    bonusResultShown = false;
+    selectedOwnGiftIds.clear();
     dom.btnWichteln.disabled = false;
     dom.btnWichteln.classList.remove('is-spinning');
+    dom.baubleWrapper.classList.remove('hidden');
+    dom.bonusResultActions.classList.add('hidden');
+    dom.playerBannerLabel.textContent = 'An der Reihe ist';
 
     setPhase(PHASES.PLAYING);
     renderRound();
     renderCurrentPlayer(true);
+    renderPlayFooter();
     setCommandDisplay('Drücke die Weihnachtskugel! 🎄', 'NEUTRAL', false);
 
     WichtelAudio.setMusicEnabled(WichtelGame.musicEnabled, false);
@@ -297,19 +478,94 @@
     clearInterval(gameTimerId);
     clearTimeout(spinTimeoutId);
     isSpinning = false;
+    WichtelGame.endTime = null;
+    dom.btnWichteln.disabled = false;
+    dom.btnWichteln.classList.remove('is-spinning');
+
+    WichtelAudio.stopAlarm();
+    // Pause (not stop) so music can seamlessly resume if a bonus swap is needed
+    WichtelAudio.pauseMusic();
+    WichtelAudio.playGameEnd();
+    vibrate([120, 60, 120, 60, 220]);
+
+    ownGiftCheckAt = Date.now();
+    openOwnGiftCheck('question', 'question');
+  }
+
+  function startBonusSwapRound() {
+    const selectedPlayers = WichtelGame.players.filter((p) => selectedOwnGiftIds.has(p.id));
+    if (selectedPlayers.length === 0) {
+      showToast('Bitte mindestens 1 Person auswählen!');
+      return;
+    }
+
+    WichtelAudio.unlock();
+    WichtelDisplay.ensureWakeLock(true);
+
+    clearTimeout(spinTimeoutId);
+    isSpinning = false;
+    bonusResultShown = false;
+    dom.btnWichteln.disabled = false;
+    dom.btnWichteln.classList.remove('is-spinning');
+    dom.baubleWrapper.classList.remove('hidden');
+    dom.bonusResultActions.classList.add('hidden');
+
+    dom.roundCountText.textContent = 'Nach-Tausch';
+    dom.playerBannerLabel.textContent = 'Nach-Tausch für';
+    if (selectedPlayers.length === 1) {
+      dom.currentPlayerName.textContent = selectedPlayers[0].name;
+    } else if (selectedPlayers.length === 2) {
+      dom.currentPlayerName.textContent = `${selectedPlayers[0].name} & ${selectedPlayers[1].name}`;
+    } else {
+      dom.currentPlayerName.textContent = `${selectedPlayers.length} Spieler`;
+    }
+
+    setPhase(PHASES.BONUS_SWAP);
+    renderPlayFooter();
+    setCommandDisplay('Drücke die Weihnachtskugel zum Tauschen! 🎄', 'BONUS_SWAP', false);
+
+    // Resume festive music seamlessly if enabled
+    WichtelAudio.setMusicEnabled(WichtelGame.musicEnabled, false);
+    if (WichtelGame.musicEnabled) {
+      WichtelAudio.startMusic(false);
+    }
+
+    WichtelGraphics.triggerBurst(window.innerWidth * 0.5, window.innerHeight * 0.65, 'gold');
+    vibrate([30, 30, 45]);
+  }
+
+  function enterFinalCelebration(playFanfare = false) {
+    clearInterval(gameTimerId);
+    clearTimeout(spinTimeoutId);
+    isSpinning = false;
+    bonusResultShown = false;
     dom.btnWichteln.disabled = false;
     dom.btnWichteln.classList.remove('is-spinning');
 
     WichtelAudio.stopAlarm();
     WichtelAudio.stopMusic();
-    WichtelAudio.playGameEnd();
-    vibrate([120, 60, 120, 60, 220]);
+
+    if (playFanfare) {
+      WichtelAudio.playGameEnd();
+      vibrate([120, 60, 120, 60, 220]);
+    } else {
+      WichtelAudio.playChime();
+      vibrate([60, 40, 100]);
+    }
 
     const rounds = WichtelGame.roundCount;
-    dom.finaleStats.textContent =
+    const baseStats =
       rounds === 1
         ? `1 aufregende Runde in ${WichtelGame.duration} Min`
         : `${rounds} aufregende Runden in ${WichtelGame.duration} Min`;
+    const bonusCount = WichtelGame.bonusSwapCount;
+    if (bonusCount === 1) {
+      dom.finaleStats.textContent = `${baseStats} • 1 Nach-Tausch`;
+    } else if (bonusCount > 1) {
+      dom.finaleStats.textContent = `${baseStats} • ${bonusCount} Nach-Tausch-Runden`;
+    } else {
+      dom.finaleStats.textContent = baseStats;
+    }
 
     finishedAt = Date.now();
     setPhase(PHASES.FINISHED);
@@ -325,8 +581,13 @@
     clearInterval(gameTimerId);
     clearTimeout(spinTimeoutId);
     isSpinning = false;
+    bonusResultShown = false;
+    selectedOwnGiftIds.clear();
     dom.btnWichteln.disabled = false;
     dom.btnWichteln.classList.remove('is-spinning');
+    dom.baubleWrapper.classList.remove('hidden');
+    dom.bonusResultActions.classList.add('hidden');
+    dom.playerBannerLabel.textContent = 'An der Reihe ist';
 
     WichtelAudio.stopAlarm();
     WichtelAudio.stopMusic();
@@ -335,7 +596,9 @@
   }
 
   function handleWichtelnPress() {
-    if (phase !== PHASES.PLAYING || isSpinning) return;
+    const isNormal = phase === PHASES.PLAYING;
+    const isBonus = phase === PHASES.BONUS_SWAP && !bonusResultShown;
+    if ((!isNormal && !isBonus) || isSpinning) return;
 
     WichtelAudio.unlock();
     WichtelDisplay.ensureWakeLock(true);
@@ -358,21 +621,50 @@
     let step = 0;
 
     const runStep = () => {
-      if (phase !== PHASES.PLAYING) {
+      if ((isNormal && phase !== PHASES.PLAYING) || (isBonus && phase !== PHASES.BONUS_SWAP)) {
         isSpinning = false;
         return;
       }
 
       if (step < totalSteps) {
         const progress = step / totalSteps;
-        setCommandDisplay(WichtelGame.getRandomFiller(), 'NEUTRAL', true);
+        const filler = isBonus
+          ? WichtelGame.getRandomBonusFiller()
+          : WichtelGame.getRandomFiller();
+        setCommandDisplay(filler, 'NEUTRAL', true);
         WichtelAudio.playTick(progress);
         step++;
         // Ease-out delay: starts at 62ms, ends around 185ms
         const delay = Math.round(62 + Math.pow(progress, 2.2) * 125);
         spinTimeoutId = setTimeout(runStep, delay);
+      } else if (isBonus) {
+        // Final reveal for bonus swap!
+        const result = WichtelGame.createBonusSwap(Array.from(selectedOwnGiftIds));
+        isSpinning = false;
+        dom.btnWichteln.disabled = false;
+        dom.btnWichteln.classList.remove('is-spinning');
+
+        if (!result) {
+          openOwnGiftCheck('select', 'question');
+          return;
+        }
+
+        bonusResultShown = true;
+        renderBonusSwapResult(result);
+        dom.baubleWrapper.classList.add('hidden');
+        dom.bonusResultActions.classList.remove('hidden');
+
+        const cardRect = dom.commandCard.getBoundingClientRect();
+        WichtelGraphics.triggerBurst(
+          cardRect.left + cardRect.width / 2,
+          cardRect.top + cardRect.height / 2,
+          'gold'
+        );
+
+        WichtelAudio.playChime();
+        vibrate([80, 40, 80]);
       } else {
-        // Final reveal!
+        // Final reveal for regular round!
         const cmd = WichtelGame.getRandomCommand();
         isSpinning = false;
         dom.btnWichteln.disabled = false;
@@ -478,14 +770,18 @@
       }
     });
 
-    // Music toggle (Top bar while playing)
+    // Music toggle (Top bar while playing or during bonus swap)
     dom.btnMusicTop.addEventListener('click', () => {
       WichtelAudio.unlock();
       const next = !WichtelGame.musicEnabled;
       WichtelGame.setMusicEnabled(next);
-      WichtelAudio.setMusicEnabled(next, phase === PHASES.PLAYING);
+      WichtelAudio.setMusicEnabled(
+        next,
+        phase === PHASES.PLAYING || phase === PHASES.BONUS_SWAP
+      );
       vibrate(15);
       renderMusicState();
+      renderPlayFooter();
       showToast(next ? '🎵 Weihnachtsmusik an' : '🔇 Musik stummgeschaltet', 1800);
     });
 
@@ -517,6 +813,59 @@
       WichtelAudio.unlock();
       vibrate(20);
       showExitModal('finished');
+    });
+
+    // Late bonus swap entry from Finished screen
+    dom.btnLateOwnGift.addEventListener('click', () => {
+      if (Date.now() - finishedAt < 1200) return;
+      WichtelAudio.unlock();
+      WichtelAudio.playPop();
+      vibrate(18);
+      openOwnGiftCheck('select', 'finished');
+    });
+
+    // Own-gift check & player selection controls
+    dom.btnOwnGiftYes.addEventListener('click', () => {
+      if (Date.now() - ownGiftCheckAt < 1200) return;
+      WichtelAudio.unlock();
+      WichtelAudio.playPop();
+      vibrate(20);
+      openOwnGiftCheck('select', 'question');
+    });
+
+    dom.btnOwnGiftNo.addEventListener('click', () => {
+      if (Date.now() - ownGiftCheckAt < 1200) return;
+      WichtelAudio.unlock();
+      enterFinalCelebration(false);
+    });
+
+    dom.btnStartBonusSwap.addEventListener('click', () => {
+      startBonusSwapRound();
+    });
+
+    dom.btnOwnGiftBack.addEventListener('click', () => {
+      WichtelAudio.unlock();
+      WichtelAudio.playPop();
+      vibrate(15);
+      if (ownGiftBackTarget === 'finished') {
+        setPhase(PHASES.FINISHED);
+      } else {
+        openOwnGiftCheck('question', 'question');
+      }
+    });
+
+    // Post-reveal bonus swap actions
+    dom.btnBonusFinish.addEventListener('click', () => {
+      WichtelAudio.unlock();
+      enterFinalCelebration(true);
+    });
+
+    dom.btnBonusAgain.addEventListener('click', () => {
+      WichtelAudio.unlock();
+      WichtelAudio.pauseMusic();
+      WichtelAudio.playPop();
+      vibrate(18);
+      openOwnGiftCheck('select', 'question');
     });
 
     // Main Wichteln Bauble Button

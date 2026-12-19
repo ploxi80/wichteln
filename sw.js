@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wichtel-v4';
+const CACHE_NAME = 'wichtel-v5';
 const ASSETS = [
   './',
   './index.html',

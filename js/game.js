@@ -22,12 +22,24 @@
     'Festliche Magie… 🌟'
   ];
 
+  const BONUS_FILLER_COMMANDS = [
+    'Tauschpartner werden gelost… 🎁',
+    'Mischen… 🎄',
+    'Wer tauscht mit wem? ✨',
+    'Gleich wird getauscht… 🔔',
+    'Spannung… ⭐',
+    'Weihnachtsmagie… 🌟',
+    'Geschenke wechseln… 🛷',
+    'Fast soweit… 🦌'
+  ];
+
   const CATEGORY_META = {
     NEUTRAL:     { label: '✨ Bereit',        css: '' },
     DIRECTIONAL: { label: '➡️ Weitergeben',   css: 'type-directional' },
     POSITIONAL:  { label: '🔄 Aktion',        css: 'type-positional' },
     SWAP:        { label: '🤝 Tausch',        css: 'type-swap' },
-    CHAOS:       { label: '🚨 CHAOS-ALARM!',  css: 'type-chaos' }
+    CHAOS:       { label: '🚨 CHAOS-ALARM!',  css: 'type-chaos' },
+    BONUS_SWAP:  { label: '🎁 Nach-Tausch',   css: 'type-swap' }
   };
 
   function shuffleArray(list) {
@@ -48,6 +60,7 @@
     turnQueue: [],
     currentPlayer: null,
     roundCount: 0,
+    bonusSwapCount: 0,
     lastCommandText: '',
     endTime: null,
 
@@ -128,6 +141,7 @@
       this.currentPlayer = shuffled[0];
       this.turnQueue = shuffled.slice(1);
       this.roundCount = 0;
+      this.bonusSwapCount = 0;
       this.lastCommandText = '';
       this.endTime = Date.now() + this.duration * 60 * 1000;
       return true;
@@ -154,6 +168,10 @@
 
     getRandomFiller() {
       return FILLER_COMMANDS[Math.floor(Math.random() * FILLER_COMMANDS.length)];
+    },
+
+    getRandomBonusFiller() {
+      return BONUS_FILLER_COMMANDS[Math.floor(Math.random() * BONUS_FILLER_COMMANDS.length)];
     },
 
     getCategoryMeta(type) {
@@ -219,6 +237,76 @@
       this.lastCommandText = chosen.text;
       this.roundCount += 1;
       return chosen;
+    },
+
+    /**
+     * Generates fair post-game swaps for players who still hold their own gift:
+     * - 1 selected: swaps with a random other player from the full round
+     * - 2 selected: swap directly with each other
+     * - 3+ selected: all selected players swap only among themselves
+     *   (even count -> random pairs; odd count -> random pairs + one 3-way cycle)
+     */
+    createBonusSwap(selectedIds) {
+      const idSet = new Set(Array.isArray(selectedIds) ? selectedIds : []);
+      const selected = this.players.filter((p) => idSet.has(p.id));
+      if (selected.length === 0 || this.players.length < 2) return null;
+
+      this.bonusSwapCount += 1;
+
+      if (selected.length === 1) {
+        const solo = selected[0];
+        const others = this.players.filter((p) => p.id !== solo.id);
+        if (others.length === 0) return null;
+        const partner = others[Math.floor(Math.random() * others.length)];
+        return {
+          mode: 'single',
+          swaps: [{ kind: 'pair', players: [solo, partner] }],
+          text: `${solo.name} tauscht mit ${partner.name}! 🤝`,
+          hint: ''
+        };
+      }
+
+      if (selected.length === 2) {
+        return {
+          mode: 'pair',
+          swaps: [{ kind: 'pair', players: [selected[0], selected[1]] }],
+          text: `${selected[0].name} tauscht mit ${selected[1].name}! 🤝`,
+          hint: ''
+        };
+      }
+
+      const shuffled = shuffleArray(selected);
+      const swaps = [];
+      let i = 0;
+
+      const isOdd = shuffled.length % 2 === 1;
+      const pairLimit = isOdd ? shuffled.length - 3 : shuffled.length;
+      while (i < pairLimit) {
+        swaps.push({ kind: 'pair', players: [shuffled[i], shuffled[i + 1]] });
+        i += 2;
+      }
+      if (isOdd) {
+        swaps.push({
+          kind: 'cycle',
+          players: [shuffled[i], shuffled[i + 1], shuffled[i + 2]]
+        });
+      }
+
+      const hasCycle = swaps.some((s) => s.kind === 'cycle');
+      return {
+        mode: 'group',
+        swaps,
+        text: swaps
+          .map((s) =>
+            s.kind === 'pair'
+              ? `${s.players[0].name} ↔ ${s.players[1].name}`
+              : `${s.players[0].name} ➔ ${s.players[1].name} ➔ ${s.players[2].name} ➔ ${s.players[0].name}`
+          )
+          .join(' • '),
+        hint: hasCycle
+          ? 'In Pfeilrichtung (➔) weitergeben!'
+          : 'Alle Paare tauschen gleichzeitig! 🤝'
+      };
     }
   };
 

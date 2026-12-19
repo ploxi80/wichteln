@@ -294,16 +294,18 @@
         <div id="command-card" class="command-card" aria-live="assertive">
           <span id="command-badge" class="command-badge">✨ Bereit</span>
           <h2 id="command-text" class="command-text">Drücke die Weihnachtskugel! 🎄</h2>
+          <div id="command-swap-list" class="command-swap-list hidden" aria-label="Tausch-Übersicht"></div>
+          <p id="command-hint" class="command-hint hidden"></p>
         </div>
 
         <!-- Active Player Banner -->
         <div class="player-banner">
-          <span class="player-banner-label">An der Reihe ist</span>
+          <span id="player-banner-label" class="player-banner-label">An der Reihe ist</span>
           <h3 id="current-player-name" class="player-banner-name">…</h3>
         </div>
 
         <!-- Giant Golden Ornament Button -->
-        <div class="bauble-wrapper">
+        <div id="bauble-wrapper" class="bauble-wrapper">
           <div class="bauble-cap" aria-hidden="true"></div>
           <div class="bauble-halo" aria-hidden="true"></div>
           <button id="btn-wichteln" type="button" class="wichteln-btn">
@@ -312,9 +314,79 @@
           </button>
         </div>
 
+        <!-- Post-Reveal Actions during Bonus Swap -->
+        <div id="bonus-result-actions" class="bonus-result-actions hidden">
+          <button id="btn-bonus-finish" type="button" class="primary-cta bonus-finish-btn">
+            <span>Tausch erledigt – Abschließen! 🎄</span>
+          </button>
+          <button id="btn-bonus-again" type="button" class="secondary-ghost-btn">
+            Noch jemand mit eigenem Geschenk?
+          </button>
+        </div>
+
         <div class="play-footer">
           <span class="timer-dot" aria-hidden="true"></span>
-          <span>Der geheime Timer läuft… 🤫</span>
+          <span id="play-footer-text">Der geheime Timer läuft… 🤫</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== OWN GIFT CHECK & SELECTION SCREEN ==================== -->
+    <section id="screen-own-gift" class="screen" aria-label="Eigenes Geschenk prüfen">
+      <div class="own-gift-card">
+        <!-- Step 1: Question -->
+        <div id="own-gift-question" class="own-gift-step">
+          <div class="finale-gift-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 12v10H4V12" />
+              <path d="M2 7h20v5H2z" />
+              <path d="M12 22V7" />
+              <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z" />
+              <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" />
+            </svg>
+          </div>
+
+          <h2 class="finale-title">Die Zeit ist um!</h2>
+          <p class="own-gift-question-title">Hat noch jemand sein eigenes Geschenk?</p>
+          <p class="own-gift-subtitle">
+            Falls ja, losen wir schnell noch einen fairen Tausch aus – und die Musik läuft weiter! 🎵
+          </p>
+
+          <div class="own-gift-actions">
+            <button id="btn-own-gift-yes" type="button" class="own-gift-yes-btn">
+              Ja, noch tauschen! 🔄
+            </button>
+            <button id="btn-own-gift-no" type="button" class="finale-btn">
+              Nein, alles passt! 🎄
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 2: Player Selection -->
+        <div id="own-gift-select" class="own-gift-step hidden">
+          <div class="own-gift-select-header">
+            <h2 class="own-gift-select-title">Wer hat sein eigenes Geschenk?</h2>
+            <span id="own-gift-count-pill" class="player-count-pill">0 ausgewählt</span>
+          </div>
+          <p class="own-gift-subtitle">Tippe alle Personen an, die noch ihr eigenes Geschenk halten:</p>
+
+          <div id="own-gift-player-list" class="own-gift-player-list" role="group" aria-label="Betroffene Spieler auswählen"></div>
+
+          <p id="own-gift-rule-hint" class="own-gift-rule-hint">
+            Bitte mindestens 1 Person auswählen.
+          </p>
+
+          <div class="own-gift-actions">
+            <button id="btn-start-bonus-swap" type="button" class="primary-cta" disabled>
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="6 3 20 12 6 21 6 3" />
+              </svg>
+              <span>Zum Tausch-Wichteln</span>
+            </button>
+            <button id="btn-own-gift-back" type="button" class="secondary-ghost-btn">
+              Zurück
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -341,6 +413,9 @@
 
         <button id="btn-reset-game" type="button" class="finale-btn">
           Neues Spiel starten
+        </button>
+        <button id="btn-late-own-gift" type="button" class="secondary-ghost-btn finale-late-btn">
+          Doch noch jemand mit eigenem Geschenk? 🔄
         </button>
       </div>
     </section>
