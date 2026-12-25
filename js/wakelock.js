@@ -10,6 +10,7 @@
   const WichtelDisplay = {
     wakeLockSentinel: null,
     wakeActive: false,
+    _wakeInitialized: false,
     _wakeInFlight: null,
     fallbackVideo: null,
     fallbackTimer: null,
@@ -25,13 +26,13 @@
       // 1. Immediately attempt to acquire Wake Lock on load
       this.ensureWakeLock(false);
 
-      // 2. Re-acquire Wake Lock automatically on user interaction (required by some mobile browsers)
+      // 2. Re-acquire Wake Lock automatically on user interaction without blocking pointerdown
       const unlockGesture = () => {
-        if (!this.wakeActive) {
+        if (!this.wakeActive && !this._wakeInFlight) {
           this.ensureWakeLock(true);
         }
       };
-      ['pointerdown', 'touchstart', 'click', 'keydown'].forEach((evt) => {
+      ['pointerup', 'keydown'].forEach((evt) => {
         window.addEventListener(evt, unlockGesture, { passive: true });
       });
 
@@ -71,11 +72,10 @@
     },
 
     _setWakeActive(active) {
-      if (this.wakeActive !== active) {
+      if (this.wakeActive !== active || !this._wakeInitialized) {
+        this._wakeInitialized = true;
         this.wakeActive = active;
         if (this.onWakeChange) this.onWakeChange(active);
-      } else if (this.onWakeChange) {
-        this.onWakeChange(active);
       }
     },
 

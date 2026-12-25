@@ -19,7 +19,7 @@
   --danger: #ef4444;
   --danger-glow: rgba(239, 68, 68, 0.55);
 
-  --glass-bg: rgba(32, 6, 12, 0.68);
+  --glass-bg: rgba(34, 6, 13, 0.9);
   --glass-border: rgba(251, 191, 36, 0.32);
   --glass-highlight: rgba(255, 250, 242, 0.12);
 
@@ -136,23 +136,19 @@ body.is-chaos .chaos-flash {
   min-width: 360px;
   height: 54px;
   display: block;
-  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
 }
 
 .bulb {
-  transform-box: fill-box;
-  transform-origin: center;
   animation: bulbTwinkle 2.6s ease-in-out infinite alternate;
 }
 
-.bulb-gold   { fill: #fde047; filter: drop-shadow(0 0 7px rgba(253, 224, 71, 0.95)); }
-.bulb-red    { fill: #fb7185; filter: drop-shadow(0 0 7px rgba(244, 63, 94, 0.95)); animation-delay: 0.65s; }
-.bulb-green  { fill: #4ade80; filter: drop-shadow(0 0 7px rgba(74, 222, 128, 0.95)); animation-delay: 1.3s; }
-.bulb-warm   { fill: #fbbf24; filter: drop-shadow(0 0 7px rgba(251, 191, 36, 0.95)); animation-delay: 1.95s; }
+.bulb-red   { animation-delay: 0.65s; }
+.bulb-green { animation-delay: 1.3s; }
+.bulb-warm  { animation-delay: 1.95s; }
 
 @keyframes bulbTwinkle {
-  0%   { opacity: 0.62; transform: scale(0.92); }
-  100% { opacity: 1;    transform: scale(1.1); }
+  0%   { opacity: 0.52; }
+  100% { opacity: 1; }
 }
 
 /* Bottom Winter Horizon Silhouette */
@@ -204,10 +200,8 @@ body.is-chaos .chaos-flash {
   width: 48px;
   height: 48px;
   border-radius: var(--radius-pill);
-  border: 1.5px solid rgba(251, 191, 36, 0.35);
-  background: rgba(24, 5, 10, 0.72);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(251, 191, 36, 0.38);
+  background: rgba(28, 6, 12, 0.88);
   color: var(--snow);
   cursor: pointer;
   transition: transform 0.14s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
@@ -247,10 +241,8 @@ body.is-chaos .chaos-flash {
   height: 40px;
   padding: 0 13px;
   border-radius: var(--radius-pill);
-  border: 1px solid rgba(251, 191, 36, 0.3);
-  background: rgba(24, 5, 10, 0.68);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(251, 191, 36, 0.34);
+  background: rgba(28, 6, 12, 0.86);
   font-size: 0.85rem;
   font-weight: 600;
   color: var(--gold-light);
@@ -362,9 +354,7 @@ body.is-chaos .chaos-flash {
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
-  background: var(--glass-bg);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: linear-gradient(165deg, rgba(46, 8, 16, 0.9), rgba(20, 4, 9, 0.94));
   border-radius: var(--radius-xl);
   border: 2px solid var(--glass-border);
   box-shadow:
@@ -815,9 +805,7 @@ body.is-chaos .chaos-flash {
   min-height: clamp(150px, 25vh, 230px);
   padding: clamp(20px, 4.5vw, 30px) clamp(18px, 4.5vw, 28px);
   border-radius: var(--radius-xl);
-  background: linear-gradient(160deg, rgba(46, 8, 16, 0.82), rgba(20, 4, 9, 0.88));
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: linear-gradient(160deg, rgba(48, 8, 17, 0.92), rgba(20, 4, 9, 0.95));
   border: 2.5px solid rgba(251, 191, 36, 0.48);
   box-shadow:
     0 20px 50px rgba(0, 0, 0, 0.5),
@@ -829,7 +817,7 @@ body.is-chaos .chaos-flash {
   justify-content: center;
   gap: 12px;
   position: relative;
-  transition: border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease, transform 0.25s ease;
+  transition: border-color 0.25s ease, transform 0.2s ease;
 }
 
 .command-card.type-chaos {
@@ -882,14 +870,14 @@ body.is-chaos .chaos-flash {
   line-height: 1.2;
   color: var(--gold-light);
   text-shadow: 0 3px 16px rgba(0, 0, 0, 0.55), 0 0 22px rgba(251, 191, 36, 0.25);
-  transition: opacity 0.12s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), filter 0.12s ease;
+  transition: opacity 0.12s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
   word-break: break-word;
 }
 
 .command-text.is-spinning {
-  color: rgba(255, 250, 242, 0.82);
+  color: rgba(255, 250, 242, 0.84);
+  opacity: 0.82;
   transform: scale(0.95);
-  filter: blur(0.6px);
 }
 
 .command-text.is-revealed {
@@ -1012,10 +1000,8 @@ body.is-chaos .chaos-flash {
   gap: 4px;
   padding: 10px 28px;
   border-radius: var(--radius-xl);
-  background: rgba(20, 4, 9, 0.58);
-  border: 1.5px solid rgba(251, 191, 36, 0.3);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: linear-gradient(160deg, rgba(38, 7, 14, 0.88), rgba(18, 4, 8, 0.92));
+  border: 1.5px solid rgba(251, 191, 36, 0.34);
   min-width: min(84vw, 310px);
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
 }
@@ -1057,14 +1043,46 @@ body.is-chaos .chaos-flash {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding-top: 18px;
   user-select: none;
+}
+
+/* Unified Christmas ornament (hanging ring + metallic cap + golden sphere move as one rigid unit) */
+.bauble-ornament {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-top: 18px;
+  transform-origin: 50% 4px;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bauble-ornament:hover:not(.is-spinning) {
+  transform: scale(1.03);
+}
+
+.bauble-ornament:active:not(.is-spinning) {
+  transform: scale(0.93);
+}
+
+.bauble-ornament.is-spinning {
+  will-change: transform;
+  animation: baubleShake 0.48s linear infinite;
+  cursor: wait;
+}
+
+.bauble-ornament.is-spinning .wichteln-btn {
+  cursor: wait;
 }
 
 /* Ornament metallic cap & ring */
 .bauble-cap {
   position: absolute;
   top: 0;
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 2;
   width: 58px;
   height: 26px;
@@ -1131,7 +1149,6 @@ body.is-chaos .chaos-flash {
   cursor: pointer;
   user-select: none;
   touch-action: manipulation;
-  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, filter 0.2s ease;
   padding: 0;
   overflow: hidden;
 }
@@ -1160,15 +1177,6 @@ body.is-chaos .chaos-flash {
   pointer-events: none;
 }
 
-.wichteln-btn:hover:not(:disabled) {
-  transform: scale(1.03);
-  filter: brightness(1.05);
-}
-
-.wichteln-btn:active:not(:disabled) {
-  transform: scale(0.92);
-}
-
 .wichteln-btn-label {
   position: relative;
   z-index: 2;
@@ -1188,19 +1196,15 @@ body.is-chaos .chaos-flash {
   color: rgba(61, 7, 16, 0.78);
 }
 
-.wichteln-btn.is-spinning {
-  animation: baubleShake 0.42s linear infinite;
-  filter: brightness(1.08);
-  cursor: wait;
-}
-
 @keyframes baubleShake {
-  0%   { transform: translate(0, 0) rotate(0deg) scale(0.96); }
-  20%  { transform: translate(-3px, -2px) rotate(-3deg) scale(0.96); }
-  40%  { transform: translate(3px, 2px) rotate(3deg) scale(0.96); }
-  60%  { transform: translate(-3px, 1px) rotate(-2.5deg) scale(0.96); }
-  80%  { transform: translate(2px, -2px) rotate(2.5deg) scale(0.96); }
-  100% { transform: translate(0, 0) rotate(0deg) scale(0.96); }
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(0.97); }
+  15%  { transform: translate3d(-2px, -1px, 0) rotate(-4.5deg) scale(0.97); }
+  25%  { transform: translate3d(-3px, 0, 0) rotate(-6deg) scale(0.97); }
+  40%  { transform: translate3d(-1px, 1px, 0) rotate(-2deg) scale(0.97); }
+  55%  { transform: translate3d(2px, 0, 0) rotate(4.5deg) scale(0.97); }
+  70%  { transform: translate3d(3px, -1px, 0) rotate(6deg) scale(0.97); }
+  85%  { transform: translate3d(1px, 1px, 0) rotate(2deg) scale(0.97); }
+  100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(0.97); }
 }
 
 .play-footer {
@@ -1242,9 +1246,7 @@ body.is-chaos .chaos-flash {
   -webkit-overflow-scrolling: touch;
   padding: clamp(24px, 5.5vw, 38px) clamp(20px, 5vw, 34px);
   border-radius: 32px;
-  background: linear-gradient(165deg, rgba(127, 29, 29, 0.9) 0%, rgba(44, 7, 14, 0.95) 100%);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: linear-gradient(165deg, rgba(127, 29, 29, 0.94) 0%, rgba(40, 6, 13, 0.97) 100%);
   border: 2.5px solid var(--gold);
   box-shadow:
     0 28px 70px rgba(0, 0, 0, 0.65),
@@ -1444,9 +1446,7 @@ body.is-chaos .chaos-flash {
   max-width: 520px;
   padding: clamp(28px, 6vw, 44px) clamp(22px, 5.5vw, 38px);
   border-radius: 32px;
-  background: linear-gradient(165deg, rgba(127, 29, 29, 0.92) 0%, rgba(56, 8, 16, 0.96) 100%);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: linear-gradient(165deg, rgba(127, 29, 29, 0.95) 0%, rgba(52, 7, 15, 0.98) 100%);
   border: 3px solid var(--gold);
   box-shadow:
     0 28px 70px rgba(0, 0, 0, 0.65),
@@ -1559,9 +1559,7 @@ body.is-chaos .chaos-flash {
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: rgba(8, 2, 4, 0.78);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(8, 2, 4, 0.86);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1706,7 +1704,7 @@ body.is-pseudo-fullscreen .app-shell {
   .bauble-halo,
   .finale-gift-icon,
   .timer-dot,
-  .wichteln-btn.is-spinning,
+  .bauble-ornament.is-spinning,
   body.is-chaos .chaos-flash {
     animation: none !important;
   }
@@ -1719,7 +1717,8 @@ body.is-pseudo-fullscreen .app-shell {
 
 body.is-locked .app-shell,
 body.is-locked .top-bar {
-  filter: blur(8px);
+  visibility: hidden;
+  opacity: 0;
   pointer-events: none;
   user-select: none;
 }
@@ -1736,9 +1735,7 @@ body.is-locked .top-bar {
     calc(16px + var(--safe-right))
     calc(16px + var(--safe-bottom))
     calc(16px + var(--safe-left));
-  background: radial-gradient(circle at 50% 25%, rgba(75, 9, 20, 0.72), rgba(16, 3, 7, 0.86));
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: radial-gradient(circle at 50% 25%, rgba(75, 9, 20, 0.84), rgba(14, 3, 7, 0.94));
   transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -1891,7 +1888,8 @@ body.is-locked .top-bar {
   transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
 }
 
-.key-btn:active {
+.key-btn:active,
+.key-btn.is-pressed {
   transform: scale(0.92);
   background: rgba(245, 158, 11, 0.32);
   border-color: var(--gold-light);
@@ -1942,9 +1940,7 @@ body.is-locked .top-bar {
   position: fixed;
   inset: 0;
   z-index: 90;
-  background: rgba(8, 2, 4, 0.84);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: rgba(8, 2, 4, 0.9);
   display: flex;
   align-items: center;
   justify-content: center;

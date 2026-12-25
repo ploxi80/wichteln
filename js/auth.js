@@ -134,6 +134,7 @@
     code: '',
     locked: true,
     checking: false,
+    hasError: false,
     els: {},
 
     async verifyCode(candidate) {
@@ -187,20 +188,36 @@
     },
 
     _bindSplashEvents() {
+      const handleKeypadAction = (key) => {
+        if (key === 'clear') {
+          this._clearInput();
+        } else if (key === 'back') {
+          this._backspace();
+        } else if (/^\d$/.test(key)) {
+          this._appendDigit(key);
+        }
+      };
+
       if (this.els.keypad) {
+        // Immediate response on finger/mouse press (eliminates mobile click release delay)
+        this.els.keypad.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          const btn = e.target.closest('button[data-key]');
+          if (!btn) return;
+
+          btn.classList.add('is-pressed');
+          setTimeout(() => btn.classList.remove('is-pressed'), 110);
+
+          handleKeypadAction(btn.dataset.key);
+        });
+
+        // Keep keyboard accessibility (Enter/Space synthetic clicks) & iOS audio unlock fallback
         this.els.keypad.addEventListener('click', (e) => {
           const btn = e.target.closest('button[data-key]');
           if (!btn) return;
-          const key = btn.dataset.key;
           if (global.WichtelAudio) global.WichtelAudio.unlock();
-          if (global.WichtelDisplay) global.WichtelDisplay.ensureWakeLock(true);
-
-          if (key === 'clear') {
-            this._clearInput();
-          } else if (key === 'back') {
-            this._backspace();
-          } else if (/^\d$/.test(key)) {
-            this._appendDigit(key);
+          if (e.detail === 0) {
+            handleKeypadAction(btn.dataset.key);
           }
         });
       }
@@ -214,7 +231,6 @@
         }
         if (/^\d$/.test(e.key)) {
           e.preventDefault();
-          if (global.WichtelAudio) global.WichtelAudio.unlock();
           this._appendDigit(e.key);
         } else if (e.key === 'Backspace') {
           e.preventDefault();
@@ -229,10 +245,14 @@
     _appendDigit(digit) {
       if (this.checking || this.code.length >= CODE_LENGTH) return;
       this.code += digit;
-      if (global.WichtelAudio) global.WichtelAudio.playPop();
-      vibrate(15);
       this._clearError();
       this._renderDots();
+
+      if (global.WichtelAudio) {
+        global.WichtelAudio.unlock();
+        global.WichtelAudio.playPop();
+      }
+      vibrate(15);
 
       if (this.code.length === CODE_LENGTH) {
         this._submit();
@@ -242,26 +262,29 @@
     _backspace() {
       if (this.checking || this.code.length === 0) return;
       this.code = this.code.slice(0, -1);
-      vibrate(10);
       this._clearError();
       this._renderDots();
+      vibrate(10);
     },
 
     _clearInput() {
       if (this.checking) return;
       this.code = '';
-      vibrate(10);
       this._clearError();
       this._renderDots();
+      vibrate(10);
     },
 
     _renderDots() {
-      this.els.dots.forEach((dot, idx) => {
-        dot.classList.toggle('is-filled', idx < this.code.length);
-      });
+      const len = this.code.length;
+      for (let i = 0; i < this.els.dots.length; i++) {
+        this.els.dots[i].classList.toggle('is-filled', i < len);
+      }
     },
 
     _clearError() {
+      if (!this.hasError) return;
+      this.hasError = false;
       if (this.els.errorMsg) {
         this.els.errorMsg.textContent = '';
         this.els.errorMsg.classList.remove('is-visible');
@@ -295,6 +318,7 @@
           }, 420);
         }, 260);
       } else {
+        this.hasError = true;
         playErrorTone();
         vibrate([70, 40, 70]);
         if (this.els.dotsWrap) {

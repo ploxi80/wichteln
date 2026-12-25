@@ -26,6 +26,7 @@
     },
 
     unlock() {
+      if (this.ctx && this.ctx.state === 'running') return;
       const ctx = this.getContext();
       if (ctx && ctx.state === 'suspended') {
         ctx.resume().catch(() => {});

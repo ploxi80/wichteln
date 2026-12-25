@@ -88,6 +88,7 @@
     dom.playerBannerLabel = $('player-banner-label');
     dom.currentPlayerName = $('current-player-name');
     dom.baubleWrapper = $('bauble-wrapper');
+    dom.baubleOrnament = $('bauble-ornament');
     dom.btnWichteln = $('btn-wichteln');
     dom.btnWichtelnSub = $('btn-wichteln-sub');
     dom.bonusResultActions = $('bonus-result-actions');
@@ -330,42 +331,14 @@
     }
   }
 
-  function renderOwnGiftPlayers() {
-    const players = WichtelGame.players;
-    dom.ownGiftPlayerList.innerHTML = '';
+  function setBaubleSpinning(spinning) {
+    dom.btnWichteln.disabled = spinning;
+    if (dom.baubleOrnament) {
+      dom.baubleOrnament.classList.toggle('is-spinning', spinning);
+    }
+  }
 
-    players.forEach((player) => {
-      const selected = selectedOwnGiftIds.has(player.id);
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'selectable-player-btn' + (selected ? ' is-selected' : '');
-      btn.setAttribute('aria-pressed', String(selected));
-
-      const check = document.createElement('span');
-      check.className = 'selectable-player-check';
-      check.setAttribute('aria-hidden', 'true');
-      check.innerHTML =
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
-
-      const nameSpan = document.createElement('span');
-      nameSpan.textContent = player.name;
-
-      btn.append(check, nameSpan);
-      btn.addEventListener('click', () => {
-        WichtelAudio.unlock();
-        if (selectedOwnGiftIds.has(player.id)) {
-          selectedOwnGiftIds.delete(player.id);
-        } else {
-          selectedOwnGiftIds.add(player.id);
-        }
-        WichtelAudio.playPop();
-        vibrate(15);
-        renderOwnGiftPlayers();
-      });
-
-      dom.ownGiftPlayerList.appendChild(btn);
-    });
-
+  function updateOwnGiftSelectionSummary() {
     const count = selectedOwnGiftIds.size;
     dom.ownGiftCountPill.textContent = `${count} ausgewählt`;
     dom.btnStartBonusSwap.disabled = count === 0;
@@ -389,6 +362,49 @@
       dom.ownGiftRuleHint.textContent =
         `${count} Personen: tauschen untereinander (${pairWord} + eine 3er-Kette).`;
     }
+  }
+
+  function renderOwnGiftPlayers() {
+    const players = WichtelGame.players;
+    dom.ownGiftPlayerList.innerHTML = '';
+
+    players.forEach((player) => {
+      const selected = selectedOwnGiftIds.has(player.id);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'selectable-player-btn' + (selected ? ' is-selected' : '');
+      btn.setAttribute('aria-pressed', String(selected));
+
+      const check = document.createElement('span');
+      check.className = 'selectable-player-check';
+      check.setAttribute('aria-hidden', 'true');
+      check.innerHTML =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+
+      const nameSpan = document.createElement('span');
+      nameSpan.textContent = player.name;
+
+      btn.append(check, nameSpan);
+      btn.addEventListener('click', () => {
+        const nextSelected = !selectedOwnGiftIds.has(player.id);
+        if (nextSelected) {
+          selectedOwnGiftIds.add(player.id);
+        } else {
+          selectedOwnGiftIds.delete(player.id);
+        }
+        btn.classList.toggle('is-selected', nextSelected);
+        btn.setAttribute('aria-pressed', String(nextSelected));
+        updateOwnGiftSelectionSummary();
+
+        WichtelAudio.unlock();
+        WichtelAudio.playPop();
+        vibrate(15);
+      });
+
+      dom.ownGiftPlayerList.appendChild(btn);
+    });
+
+    updateOwnGiftSelectionSummary();
   }
 
   function openOwnGiftCheck(step = 'question', backTarget = 'question') {
@@ -439,8 +455,7 @@
     isSpinning = false;
     bonusResultShown = false;
     selectedOwnGiftIds.clear();
-    dom.btnWichteln.disabled = false;
-    dom.btnWichteln.classList.remove('is-spinning');
+    setBaubleSpinning(false);
     dom.baubleWrapper.classList.remove('hidden');
     dom.bonusResultActions.classList.add('hidden');
     dom.playerBannerLabel.textContent = 'An der Reihe ist';
@@ -479,8 +494,7 @@
     clearTimeout(spinTimeoutId);
     isSpinning = false;
     WichtelGame.endTime = null;
-    dom.btnWichteln.disabled = false;
-    dom.btnWichteln.classList.remove('is-spinning');
+    setBaubleSpinning(false);
 
     WichtelAudio.stopAlarm();
     // Pause (not stop) so music can seamlessly resume if a bonus swap is needed
@@ -505,8 +519,7 @@
     clearTimeout(spinTimeoutId);
     isSpinning = false;
     bonusResultShown = false;
-    dom.btnWichteln.disabled = false;
-    dom.btnWichteln.classList.remove('is-spinning');
+    setBaubleSpinning(false);
     dom.baubleWrapper.classList.remove('hidden');
     dom.bonusResultActions.classList.add('hidden');
 
@@ -539,8 +552,7 @@
     clearTimeout(spinTimeoutId);
     isSpinning = false;
     bonusResultShown = false;
-    dom.btnWichteln.disabled = false;
-    dom.btnWichteln.classList.remove('is-spinning');
+    setBaubleSpinning(false);
 
     WichtelAudio.stopAlarm();
     WichtelAudio.stopMusic();
@@ -583,8 +595,7 @@
     isSpinning = false;
     bonusResultShown = false;
     selectedOwnGiftIds.clear();
-    dom.btnWichteln.disabled = false;
-    dom.btnWichteln.classList.remove('is-spinning');
+    setBaubleSpinning(false);
     dom.baubleWrapper.classList.remove('hidden');
     dom.bonusResultActions.classList.add('hidden');
     dom.playerBannerLabel.textContent = 'An der Reihe ist';
@@ -600,20 +611,20 @@
     const isBonus = phase === PHASES.BONUS_SWAP && !bonusResultShown;
     if ((!isNormal && !isBonus) || isSpinning) return;
 
+    // Read layout geometry BEFORE mutating DOM classes (avoids forced synchronous reflow)
+    const rect = dom.btnWichteln.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+
     WichtelAudio.unlock();
-    WichtelDisplay.ensureWakeLock(true);
     WichtelAudio.stopAlarm();
 
     isSpinning = true;
-    dom.btnWichteln.disabled = true;
-    dom.btnWichteln.classList.add('is-spinning');
+    setBaubleSpinning(true);
     document.body.classList.remove('is-chaos');
     vibrate(45);
 
     // Burst right from the golden ornament button center
-    const rect = dom.btnWichteln.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
     WichtelGraphics.triggerBurst(cx, cy, 'gold');
 
     // Progressive roulette slowdown (18 steps: fast -> suspenseful slowdown)
@@ -631,7 +642,11 @@
         const filler = isBonus
           ? WichtelGame.getRandomBonusFiller()
           : WichtelGame.getRandomFiller();
-        setCommandDisplay(filler, 'NEUTRAL', true);
+        if (step === 0) {
+          setCommandDisplay(filler, 'NEUTRAL', true);
+        } else {
+          dom.commandText.textContent = filler;
+        }
         WichtelAudio.playTick(progress);
         step++;
         // Ease-out delay: starts at 62ms, ends around 185ms
@@ -641,20 +656,19 @@
         // Final reveal for bonus swap!
         const result = WichtelGame.createBonusSwap(Array.from(selectedOwnGiftIds));
         isSpinning = false;
-        dom.btnWichteln.disabled = false;
-        dom.btnWichteln.classList.remove('is-spinning');
+        setBaubleSpinning(false);
 
         if (!result) {
           openOwnGiftCheck('select', 'question');
           return;
         }
 
+        const cardRect = dom.commandCard.getBoundingClientRect();
         bonusResultShown = true;
         renderBonusSwapResult(result);
         dom.baubleWrapper.classList.add('hidden');
         dom.bonusResultActions.classList.remove('hidden');
 
-        const cardRect = dom.commandCard.getBoundingClientRect();
         WichtelGraphics.triggerBurst(
           cardRect.left + cardRect.width / 2,
           cardRect.top + cardRect.height / 2,
@@ -666,15 +680,14 @@
       } else {
         // Final reveal for regular round!
         const cmd = WichtelGame.getRandomCommand();
+        const cardRect = dom.commandCard.getBoundingClientRect();
         isSpinning = false;
-        dom.btnWichteln.disabled = false;
-        dom.btnWichteln.classList.remove('is-spinning');
+        setBaubleSpinning(false);
 
         setCommandDisplay(cmd.text, cmd.type, false);
         renderRound();
 
         // Sparkle reveal burst from the command card
-        const cardRect = dom.commandCard.getBoundingClientRect();
         WichtelGraphics.triggerBurst(
           cardRect.left + cardRect.width / 2,
           cardRect.top + cardRect.height / 2,

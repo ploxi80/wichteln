@@ -18,7 +18,15 @@
   <!-- Fonts (non-blocking with graceful offline fallbacks) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap"
+    rel="stylesheet"
+    media="print"
+    onload="this.media='all'"
+  />
+  <noscript>
+    <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  </noscript>
 
   <!-- Local Stylesheet -->
   <link rel="stylesheet" href="./styles.css" />
@@ -81,21 +89,43 @@
   <!-- Top Christmas Fairy Lights Garland -->
   <div class="garland-wrap" aria-hidden="true">
     <svg class="garland-svg" viewBox="0 0 800 54" preserveAspectRatio="none">
+      <defs>
+        <radialGradient id="glow-gold">
+          <stop offset="0%" stop-color="#fde047" stop-opacity="0.72" />
+          <stop offset="55%" stop-color="#fde047" stop-opacity="0.22" />
+          <stop offset="100%" stop-color="#fde047" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="glow-red">
+          <stop offset="0%" stop-color="#fb7185" stop-opacity="0.72" />
+          <stop offset="55%" stop-color="#f43f5e" stop-opacity="0.22" />
+          <stop offset="100%" stop-color="#f43f5e" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="glow-green">
+          <stop offset="0%" stop-color="#4ade80" stop-opacity="0.72" />
+          <stop offset="55%" stop-color="#4ade80" stop-opacity="0.22" />
+          <stop offset="100%" stop-color="#4ade80" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="glow-warm">
+          <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.72" />
+          <stop offset="55%" stop-color="#fbbf24" stop-opacity="0.22" />
+          <stop offset="100%" stop-color="#fbbf24" stop-opacity="0" />
+        </radialGradient>
+      </defs>
       <path d="M0,6 Q100,36 200,12 T400,14 T600,12 T800,6" fill="none" stroke="#14532d" stroke-width="5" stroke-linecap="round" opacity="0.9" />
       <path d="M0,6 Q100,36 200,12 T400,14 T600,12 T800,6" fill="none" stroke="#22c55e" stroke-width="1.5" stroke-dasharray="6 10" opacity="0.6" />
-      <!-- Twinkling Fairy Bulbs -->
-      <circle class="bulb bulb-gold"  cx="50"  cy="19" r="5" />
-      <circle class="bulb bulb-red"   cx="105" cy="24" r="5.5" />
-      <circle class="bulb bulb-green" cx="160" cy="19" r="5" />
-      <circle class="bulb bulb-warm"  cx="240" cy="18" r="5.5" />
-      <circle class="bulb bulb-gold"  cx="300" cy="24" r="5" />
-      <circle class="bulb bulb-red"   cx="360" cy="18" r="5.5" />
-      <circle class="bulb bulb-green" cx="440" cy="18" r="5" />
-      <circle class="bulb bulb-warm"  cx="500" cy="24" r="5.5" />
-      <circle class="bulb bulb-gold"  cx="560" cy="18" r="5" />
-      <circle class="bulb bulb-red"   cx="640" cy="19" r="5.5" />
-      <circle class="bulb bulb-green" cx="700" cy="24" r="5" />
-      <circle class="bulb bulb-warm"  cx="755" cy="17" r="5" />
+      <!-- Twinkling Fairy Bulbs (lightweight SVG radial glows, zero CSS filter overhead) -->
+      <g class="bulb bulb-gold"><circle cx="50" cy="19" r="13" fill="url(#glow-gold)" /><circle cx="50" cy="19" r="5" fill="#fde047" /></g>
+      <g class="bulb bulb-red"><circle cx="105" cy="24" r="14" fill="url(#glow-red)" /><circle cx="105" cy="24" r="5.5" fill="#fb7185" /></g>
+      <g class="bulb bulb-green"><circle cx="160" cy="19" r="13" fill="url(#glow-green)" /><circle cx="160" cy="19" r="5" fill="#4ade80" /></g>
+      <g class="bulb bulb-warm"><circle cx="240" cy="18" r="14" fill="url(#glow-warm)" /><circle cx="240" cy="18" r="5.5" fill="#fbbf24" /></g>
+      <g class="bulb bulb-gold"><circle cx="300" cy="24" r="13" fill="url(#glow-gold)" /><circle cx="300" cy="24" r="5" fill="#fde047" /></g>
+      <g class="bulb bulb-red"><circle cx="360" cy="18" r="14" fill="url(#glow-red)" /><circle cx="360" cy="18" r="5.5" fill="#fb7185" /></g>
+      <g class="bulb bulb-green"><circle cx="440" cy="18" r="13" fill="url(#glow-green)" /><circle cx="440" cy="18" r="5" fill="#4ade80" /></g>
+      <g class="bulb bulb-warm"><circle cx="500" cy="24" r="14" fill="url(#glow-warm)" /><circle cx="500" cy="24" r="5.5" fill="#fbbf24" /></g>
+      <g class="bulb bulb-gold"><circle cx="560" cy="18" r="13" fill="url(#glow-gold)" /><circle cx="560" cy="18" r="5" fill="#fde047" /></g>
+      <g class="bulb bulb-red"><circle cx="640" cy="19" r="14" fill="url(#glow-red)" /><circle cx="640" cy="19" r="5.5" fill="#fb7185" /></g>
+      <g class="bulb bulb-green"><circle cx="700" cy="24" r="13" fill="url(#glow-green)" /><circle cx="700" cy="24" r="5" fill="#4ade80" /></g>
+      <g class="bulb bulb-warm"><circle cx="755" cy="17" r="13" fill="url(#glow-warm)" /><circle cx="755" cy="17" r="5" fill="#fbbf24" /></g>
     </svg>
   </div>
 
@@ -306,12 +336,14 @@
 
         <!-- Giant Golden Ornament Button -->
         <div id="bauble-wrapper" class="bauble-wrapper">
-          <div class="bauble-cap" aria-hidden="true"></div>
           <div class="bauble-halo" aria-hidden="true"></div>
-          <button id="btn-wichteln" type="button" class="wichteln-btn">
-            <span class="wichteln-btn-label">WICHTELN!</span>
-            <span id="btn-wichteln-sub" class="wichteln-btn-sub">Tippen zum Losen</span>
-          </button>
+          <div id="bauble-ornament" class="bauble-ornament">
+            <div class="bauble-cap" aria-hidden="true"></div>
+            <button id="btn-wichteln" type="button" class="wichteln-btn">
+              <span class="wichteln-btn-label">WICHTELN!</span>
+              <span id="btn-wichteln-sub" class="wichteln-btn-sub">Tippen zum Losen</span>
+            </button>
+          </div>
         </div>
 
         <!-- Post-Reveal Actions during Bonus Swap -->
