@@ -88,7 +88,6 @@
     dom.playerBannerLabel = $('player-banner-label');
     dom.currentPlayerName = $('current-player-name');
     dom.baubleWrapper = $('bauble-wrapper');
-    dom.baubleOrnament = $('bauble-ornament');
     dom.btnWichteln = $('btn-wichteln');
     dom.btnWichtelnSub = $('btn-wichteln-sub');
     dom.bonusResultActions = $('bonus-result-actions');
@@ -333,9 +332,7 @@
 
   function setBaubleSpinning(spinning) {
     dom.btnWichteln.disabled = spinning;
-    if (dom.baubleOrnament) {
-      dom.baubleOrnament.classList.toggle('is-spinning', spinning);
-    }
+    dom.btnWichteln.classList.toggle('is-spinning', spinning);
   }
 
   function updateOwnGiftSelectionSummary() {
